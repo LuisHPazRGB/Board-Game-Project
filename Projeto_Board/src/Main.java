@@ -1,6 +1,5 @@
-
+import ui.AppGrafico;
 import ui.AppTerminal;
-import engine.GameEngine;
 import java.util.Scanner;
 
 public class Main
@@ -42,12 +41,15 @@ public class Main
                     continue;
                 }
 
-                // Inicia a sessão no terminal enviando o caminho do JSON
                 AppTerminal.iniciarSessao(caminhoArquivo);
             }
             else if (modo == 2)
             {
-                System.out.println("\nA interface gráfica ainda esta em desenvolvimento...");
+                System.out.println("\nAbrindo interface gráfica...");
+                // O JavaFX só pode ser iniciado uma vez por execução.
+                // Quando a janela for fechada, o programa encerra.
+                AppGrafico.abrir();
+                executando = false;
             }
             else if (modo == 3)
             {
