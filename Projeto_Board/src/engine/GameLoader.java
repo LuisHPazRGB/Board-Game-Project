@@ -81,6 +81,10 @@ public class GameLoader
             {
                 regraMovimento = new RegraPosicaoVazia();
             }
+            else if (movementType.equals("GRAVITY_DROP"))
+            {
+                regraMovimento = new RegraGravidade();
+            }
             else
             {
                 throw new ConfiguracaoInvalida("Regra de movimento não suportada: " + movementType);

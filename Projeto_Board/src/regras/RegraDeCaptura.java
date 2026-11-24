@@ -5,6 +5,7 @@ import excecoes.PosicaoInvalida;
 import modelo.Jogador;
 import modelo.Tabuleiro;
 
+// Interface que define o contrato para mecânicas de captura de peças (ex.: formar moinho/trilha)
 public interface RegraDeCaptura
 {
     // Verifica se a jogada recém-feita dá o direito de capturar

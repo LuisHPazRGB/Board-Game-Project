@@ -36,6 +36,7 @@ public class AppGrafico extends Application
 {
     private static final String CAMINHO_VELHA = "Projeto_Board/jogos/jogo_da_velha.json";
     private static final String CAMINHO_TRILHA = "Projeto_Board/jogos/trilha.json";
+    private static final String CAMINHO_CONNECT4 = "Projeto_Board/jogos/connect4.json";
 
     private static final String COR_FUNDO = "-fx-background-color: #263238;";
     private static final Color COR_JOGADOR_1 = Color.web("#42a5f5");
@@ -47,6 +48,7 @@ public class AppGrafico extends Application
 
     // Se o JSON tiver "captureRule", o jogo permite mover peças (clicar na peça e depois no destino)
     private boolean movimentoHabilitado;
+    private boolean gravidadeHabilitada;
     private int selLinha = -1;
     private int selColuna = -1;
 
@@ -91,10 +93,13 @@ public class AppGrafico extends Application
         Button btnTrilha = botao("Trilha");
         btnTrilha.setOnAction(e -> iniciarSessao(CAMINHO_TRILHA));
 
+        Button btnConnect4 = botao("Connect 4");
+        btnConnect4.setOnAction(e -> iniciarSessao(CAMINHO_CONNECT4));
+
         Button btnSair = botao("Sair");
         btnSair.setOnAction(e -> stage.close());
 
-        VBox raiz = new VBox(15, titulo, sub, btnVelha, btnTrilha, btnSair);
+        VBox raiz = new VBox(15, titulo, sub, btnVelha, btnTrilha, btnConnect4, btnSair);
         raiz.setAlignment(Pos.CENTER);
         raiz.setPadding(new Insets(30));
         raiz.setStyle(COR_FUNDO);
@@ -121,6 +126,7 @@ public class AppGrafico extends Application
         this.vitoriasJ2 = 0;
         this.empates = 0;
         this.movimentoHabilitado = detectarMovimento(caminho);
+        this.gravidadeHabilitada = detectarGravidade(caminho);
         novaPartida();
     }
 
@@ -130,6 +136,19 @@ public class AppGrafico extends Application
         {
             String json = new String(Files.readAllBytes(Paths.get(caminho)));
             return new JSONObject(json).getJSONObject("rules").has("captureRule");
+        }
+        catch (Exception e)
+        {
+            return false;
+        }
+    }
+
+    private boolean detectarGravidade(String caminho)
+    {
+        try
+        {
+            String json = new String(Files.readAllBytes(Paths.get(caminho)));
+            return "GRAVITY_DROP".equals(new JSONObject(json).getJSONObject("rules").optString("placement"));
         }
         catch (Exception e)
         {
@@ -271,6 +290,10 @@ public class AppGrafico extends Application
                     selLinha = -1;
                     selColuna = -1;
                     engine.realizarJogada(lo, co, linha, coluna);
+                }
+                else if (gravidadeHabilitada)
+                {
+                    engine.realizarJogada(-1, coluna);
                 }
                 else
                 {

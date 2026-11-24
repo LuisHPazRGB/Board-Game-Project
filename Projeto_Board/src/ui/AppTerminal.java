@@ -77,6 +77,9 @@ public class AppTerminal
     {
         System.out.println("=== Partida Iniciada ===");
 
+        // Limpa a quebra de linha que sobrou do scanner.nextInt() do menu anterior
+        scanner.nextLine();
+
         // Calcula dinamicamente o último índice válido de linha e coluna baseado no JSON
         int maxLinha = engine.getTabuleiro().getLinhas() - 1;
         int maxColuna = engine.getTabuleiro().getColunas() - 1;
@@ -103,15 +106,21 @@ public class AppTerminal
                 }
                 else
                 {
-                    // Instrução unificada e discreta para qualquer tipo de jogo carregado na Engine
-                    System.out.print("Digite as coordenadas da sua jogada (2 números para colocar, 4 para mover): ");
+                    // 1 número para coluna (gravidade), 2 para colocar, 4 para mover
+                    System.out.print("Digite a jogada (1 coluna [0-" + maxColuna + "], 2 linha/coluna ou 4 origem/destino): ");
 
                     String linhaLida = scanner.nextLine().trim();
-                    if (linhaLida.isEmpty()) continue; // Ignora se o utilizador apertar Enter sem querer
+                    if (linhaLida.isEmpty()) continue;
 
                     String[] entrada = linhaLida.split("\\s+");
 
-                    if (entrada.length == 2)
+                    if (entrada.length == 1)
+                    {
+                        // Modo Gravidade (ex: Connect 4 — informa apenas a coluna)
+                        int coluna = Integer.parseInt(entrada[0]);
+                        engine.realizarJogada(-1, coluna);
+                    }
+                    else if (entrada.length == 2)
                     {
                         // Modo Colocação
                         int linha = Integer.parseInt(entrada[0]);
@@ -129,18 +138,19 @@ public class AppTerminal
                     }
                     else
                     {
-                        throw new Exception("Quantidade de coordenadas inválida. Use 2 ou 4 números.");
+                        throw new Exception("Quantidade de coordenadas inválida. Use 1, 2 ou 4 números.");
                     }
                 }
             }
             catch (PosicaoInvalida | MovimentoInvalido e)
             {
+                // Erros de regra de jogo ou posição fora do tabuleiro: permite nova tentativa no mesmo turno
                 System.out.println("\n[ERRO] " + e.getMessage() + " Tente novamente.");
             }
             catch (Exception e)
             {
+                // Falha de conversão numérica ou formato de entrada; não consome linha extra pois usamos nextLine()
                 System.out.println("\n[ERRO] Entrada inválida. Digite apenas números.");
-                scanner.nextLine(); // Limpa o buffer do teclado em caso de erro de digitação
             }
         }
 

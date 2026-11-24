@@ -6,6 +6,7 @@ import modelo.Casa;
 import modelo.Jogador;
 import modelo.Tabuleiro;
 
+// Regra de movimento que exige que o destino esteja vazio; suporta colocação direta ou deslocamento de uma origem
 public class RegraPosicaoVazia implements RegraDeMovimento
 {
     @Override
@@ -13,6 +14,7 @@ public class RegraPosicaoVazia implements RegraDeMovimento
     {
         Casa casaDestino = tabuleiro.getCasa(linhaDestino, colunaDestino);
 
+        // Impede colocar ou mover uma peça para uma casa já ocupada
         if (!casaDestino.estaVazia())
         {
             throw new MovimentoInvalido("A casa de destino já está ocupada.");

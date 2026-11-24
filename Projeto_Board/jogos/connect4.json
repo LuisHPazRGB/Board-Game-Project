@@ -1,0 +1,18 @@
+{
+  "name": "Connect 4",
+  "board": {
+    "rows": 6,
+    "columns": 7
+  },
+  "players": {
+    "count": 2,
+    "symbols": ["A", "V"]
+  },
+  "rules": {
+    "placement": "GRAVITY_DROP",
+    "winCondition": {
+      "type": "ALIGNMENT",
+      "quantity": 4
+    }
+  }
+}

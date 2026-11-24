@@ -5,10 +5,11 @@ import modelo.Casa;
 import modelo.Jogador;
 import modelo.Tabuleiro;
 
+// Verifica vitória por eliminação quando o adversário fica com peças abaixo ou iguais ao limite mínimo
 public class CondicaoVitoriaPecasInsuficientes implements CondicaoDeVitoria
 {
-    private int minimoPecasAdversario;
-    private int turnosAvaliados;
+    private int minimoPecasAdversario;// Limite máximo de peças restantes que configura derrota do oponente
+    private int turnosAvaliados;// Conta quantas avaliações de turno já ocorreram na partida
 
     public CondicaoVitoriaPecasInsuficientes(int minimoPecasAdversario)
     {
@@ -21,6 +22,7 @@ public class CondicaoVitoriaPecasInsuficientes implements CondicaoDeVitoria
     {
         turnosAvaliados++;
 
+        // Ignora a contagem nos 18 primeiros turnos (colocação das 9 peças iniciais de cada jogador na Trilha)
         if (turnosAvaliados <= 18)
         {
             return false;
@@ -29,6 +31,7 @@ public class CondicaoVitoriaPecasInsuficientes implements CondicaoDeVitoria
         int contagemPecasAdversario = 0;
         char simboloAtual = jogadorAtual.getPeca().getSimbolo();
 
+        // Conta quantas peças pertencentes ao adversário ainda estão no tabuleiro
         for (int i = 0; i < tabuleiro.getLinhas(); i++)
         {
             for (int j = 0; j < tabuleiro.getColunas(); j++)
@@ -43,11 +46,11 @@ public class CondicaoVitoriaPecasInsuficientes implements CondicaoDeVitoria
                 }
                 catch (PosicaoInvalida e)
                 {
-                    // Ignora casas inválidas
+                    // Ignora posições fora dos limites durante a varredura
                 }
             }
         }
-        // Se o adversário tiver menos que o mínimo permitido,garante vitoria
+        // Garante que o oponente ainda tenha alguma peça e esteja dentro ou abaixo do limite de eliminação
         return contagemPecasAdversario > 0 && contagemPecasAdversario <= minimoPecasAdversario;
     }
 }

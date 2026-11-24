@@ -5,9 +5,10 @@ import modelo.Jogador;
 import modelo.Tabuleiro;
 import excecoes.PosicaoInvalida;
 
+// Verifica vitória quando o jogador alinha uma quantidade fixa de peças em sequência
 public class CondicaoVitoriaAlinhamento implements CondicaoDeVitoria
 {
-    private int quantidadeParaVencer;
+    private int quantidadeParaVencer;// Número de peças consecutivas exigidas para vencer
 
     public CondicaoVitoriaAlinhamento(int quantidadeParaVencer)
     {
@@ -21,6 +22,7 @@ public class CondicaoVitoriaAlinhamento implements CondicaoDeVitoria
         int linhas = tabuleiro.getLinhas();
         int colunas = tabuleiro.getColunas();
 
+        // Percorre cada célula do tabuleiro e testa as 4 direções possíveis a partir dela
         for (int i = 0; i < linhas; i++)
         {
             for (int j = 0; j < colunas; j++)
@@ -36,6 +38,7 @@ public class CondicaoVitoriaAlinhamento implements CondicaoDeVitoria
         return false;
     }
 
+    // Verifica se há "quantidadeParaVencer" peças iguais a partir de (linha, coluna) no sentido (dLinha, dColuna)
     private boolean verificarDirecao(Tabuleiro tab, int linha, int coluna, int dLinha, int dColuna, char simbolo)
     {
         for (int i = 0; i < quantidadeParaVencer; i++)

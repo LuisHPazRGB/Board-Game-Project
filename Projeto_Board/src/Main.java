@@ -9,8 +9,10 @@ public class Main
         Scanner scanner = new Scanner(System.in);
         boolean executando = true;
 
+        // Loop principal do menu até o usuário escolher sair ou abrir a interface gráfica
         while (executando)
         {
+            // Submenu de seleção do jogo que será carregado via JSON no terminal
             System.out.println("\n=== MOTOR DE JOGOS DE TABULEIRO ===");
             System.out.println("1 - Jogar no Terminal");
             System.out.println("2 - Interface Gráfica");
@@ -23,6 +25,7 @@ public class Main
                 System.out.println("\nQual jogo deseja carregar?");
                 System.out.println("1 - Jogo da Velha");
                 System.out.println("2 - Trilha");
+                System.out.println("3 - Connect 4");
                 System.out.print("Escolha o jogo: ");
                 int opcaoJogo = scanner.nextInt();
 
@@ -35,12 +38,17 @@ public class Main
                 {
                     caminhoArquivo = "Projeto_Board/jogos/trilha.json";
                 }
+                else if (opcaoJogo == 3)
+                {
+                    caminhoArquivo = "Projeto_Board/jogos/connect4.json";
+                }
                 else
                 {
                     System.out.println("Opção inválida! Retornando ao menu.");
                     continue;
                 }
 
+                // Inicia uma sessão completa (com placar e revanche) para o jogo escolhido
                 AppTerminal.iniciarSessao(caminhoArquivo);
             }
             else if (modo == 2)

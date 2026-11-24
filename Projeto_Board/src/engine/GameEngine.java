@@ -91,10 +91,15 @@ public class GameEngine
         indiceAtual = (indiceAtual + 1) % jogadores.size();
     }
 
-    public Jogador getJogadorAtual() { return jogadores.get(indiceAtual); }
-    public Tabuleiro getTabuleiro() { return tabuleiro; }
-    public boolean isFimDeJogo() { return vencedor != null || empate; }
-    public Jogador getVencedor() { return vencedor; }
-    public boolean isEmpate() { return empate; }
-    public boolean isAguardandoCaptura() { return aguardandoCaptura; } // Para o JavaFX saber que deve pedir uma captura
+    public Jogador getJogadorAtual() { return jogadores.get(indiceAtual); } // Jogador que está com a vez ativa
+
+    public Tabuleiro getTabuleiro() { return tabuleiro; } // Referência ao tabuleiro atual da partida
+
+    public boolean isFimDeJogo() { return vencedor != null || empate; } // Indica se houve vitória ou empate
+
+    public Jogador getVencedor() { return vencedor; } // Retorna o jogador vencedor, ou null se não houver Jogador getVencedor() { return vencedor; }
+
+    public boolean isEmpate() { return empate; } // Indica se a partida terminou empatada
+
+    public boolean isAguardandoCaptura() { return aguardandoCaptura; } // Indica se o turno aguarda remoção de peça (Trilha)
 }
