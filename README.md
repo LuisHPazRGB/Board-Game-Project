@@ -1,7 +1,93 @@
 # Board-Game-Project
-Jogo da Velha de Terminal
 
-Com esse código é possível jogar um jogo da velha diretamente do terminal do seu computador.
-No terminal, você escolhe um nome para um primeiro jogador e um nome para um segundo e partir do uso de um sistema 
-de escolha de casas com base em números que vão de 0 a 2 para as linhas e para as colunas é possível jogar o jogo da velha.
-As casas vão sendo preenchidas e no caso de vitória ou no caso de dar velha, o jogo acaba.
+Motor genérico de jogos de tabuleiro em **Java**, orientado a objetos e configurado através de arquivos **JSON**, com suporte a execução via **Terminal** e **Interface Gráfica (JavaFX)**.
+
+## Funcionalidades
+
+- **Configuração dinâmica via JSON:** Permite definir dimensões do tabuleiro, quantidade de jogadores, símbolos das peças, regras de posicionamento/movimentação, regras de captura e condições de vitória sem alterar o código-fonte.
+- **Jogos incluídos (`Projeto_Board/jogos/`):**
+    - **Jogo da Velha** (`jogo_da_velha.json`) — colocação em posição livre e vitória por alinhamento.
+    - **Connect 4** (`connect4.json`) — queda por gravidade (`GRAVITY_DROP`) e vitória por alinhamento.
+    - **Trilha** (`trilha.json`) — movimentação de peças, captura ao formar alinhamento e vitória por eliminação.
+- **Suporte a *N* jogadores:** Sorteio da ordem de turno, placar acumulado dinâmico no terminal e na interface gráfica, e cores distintas por jogador na interface JavaFX.
+- **Portabilidade:** Dependências (`org.json` e `JavaFX SDK`) incluídas em `Projeto_Board/lib/` e configuração de lançamento pronta em `.vscode/launch.json`.
+
+---
+
+## Estrutura do Projeto
+
+```text
+Projeto_Board_Game/
+├── .vscode/
+│   └── launch.json
+├── Projeto_Board/
+│   ├── jogos/
+│   │   ├── connect4.json
+│   │   ├── jogo_da_velha.json
+│   │   └── trilha.json
+│   ├── lib/
+│   └── src/
+│       ├── engine/
+│       ├── excecoes/
+│       ├── gui/
+│       ├── modelo/
+│       ├── regras/
+│       ├── ui/
+│       └── Main.java
+├── Diagrama de classes.png
+├── LICENSE
+└── README.md
+```
+
+---
+
+## Como Executar
+
+> **Nota:** Execute sempre a partir da pasta raiz **`Projeto_Board_Game`**, pois os caminhos dos arquivos JSON no código apontam para `Projeto_Board/jogos/...`.
+
+### 1. VS Code
+1. Abra a pasta `Projeto_Board_Game` no VS Code (com a extensão *Extension Pack for Java* instalada).
+2. Vá em **Run and Debug** (`Ctrl+Shift+D`), escolha **`Run Main`** e pressione **F5**.
+
+### 2. IntelliJ IDEA
+1. Abra a pasta `Projeto_Board_Game`.
+2. Em **File > Project Structure**, confirme que `Projeto_Board/src` está marcada como **Sources** e que `Projeto_Board/lib` está adicionada nas dependências do módulo.
+3. Em **Run > Edit Configurations** (`Main`), mantenha o **Working directory** em `Projeto_Board_Game` e adicione em **VM options**:
+   ```text
+   --module-path "Projeto_Board\lib" --add-modules javafx.controls,javafx.graphics,javafx.base --enable-native-access=javafx.graphics -Djava.library.path="Projeto_Board\lib"
+   ```
+
+### 3. Terminal (Windows)
+Na pasta raiz `Projeto_Board_Game`:
+
+**Compilar:**
+```bash
+javac -cp "Projeto_Board/lib/*" --module-path "Projeto_Board/lib" --add-modules javafx.controls,javafx.graphics,javafx.base --enable-native-access=javafx.graphics -d out Projeto_Board/src/*.java Projeto_Board/src/*/*.java
+```
+
+**Executar:**
+```bash
+java -cp "out;Projeto_Board/lib/*" --module-path "Projeto_Board/lib" --add-modules javafx.controls,javafx.graphics,javafx.base --enable-native-access=javafx.graphics -Djava.library.path="Projeto_Board/lib" Main
+```
+
+---
+
+## Configuração via JSON
+
+Exemplo de estrutura de um arquivo de jogo em `Projeto_Board/jogos/`:
+
+```json
+{
+  "board": { "rows": 3, "columns": 3 },
+  "players": { "count": 2, "symbols": ["X", "O"] },
+  "rules": {
+    "placement": "EMPTY_POSITION",
+    "winCondition": { "type": "ALIGNMENT", "quantity": 3 }
+  }
+}
+```
+
+- **`board.rows` / `board.columns`:** Define o número de linhas e colunas do tabuleiro.
+- **`players.count` / `players.symbols`:** Define a quantidade de jogadores e os respectivos símbolos (deve haver o mesmo número de símbolos e jogadores).
+- **`rules.placement`:** Aceita `EMPTY_POSITION` ou `GRAVITY_DROP`.
+- **`rules.winCondition.type`:** Aceita `ALIGNMENT` (com `quantity`) ou `ELIMINATION` (com `minPieces`).

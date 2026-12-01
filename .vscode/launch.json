@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Run Main",
+      "request": "launch",
+      "mainClass": "Main",
+      "cwd": "${workspaceFolder}",
+      "vmArgs": "--module-path \"Projeto_Board/lib\" --add-modules javafx.controls,javafx.graphics,javafx.base --enable-native-access=javafx.graphics -Djava.library.path=\"Projeto_Board/lib\""
+    }
+  ]
+}

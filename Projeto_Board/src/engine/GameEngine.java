@@ -102,4 +102,9 @@ public class GameEngine
     public boolean isEmpate() { return empate; } // Indica se a partida terminou empatada
 
     public boolean isAguardandoCaptura() { return aguardandoCaptura; } // Indica se o turno aguarda remoção de peça (Trilha)
+
+    public List<Jogador> getJogadores()
+    {
+        return jogadores;
+    }
 }

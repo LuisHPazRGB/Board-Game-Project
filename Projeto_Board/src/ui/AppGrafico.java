@@ -25,12 +25,16 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import modelo.Casa;
+import modelo.Jogador;
 import modelo.Peca;
 import modelo.Tabuleiro;
 import org.json.JSONObject;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public class AppGrafico extends Application
 {
@@ -39,20 +43,33 @@ public class AppGrafico extends Application
     private static final String CAMINHO_CONNECT4 = "Projeto_Board/jogos/connect4.json";
 
     private static final String COR_FUNDO = "-fx-background-color: #263238;";
-    private static final Color COR_JOGADOR_1 = Color.web("#42a5f5");
-    private static final Color COR_JOGADOR_2 = Color.web("#ef5350");
+
+    // Paleta de cores distinta para suportar múltiplos jogadores sem repetição imediata
+    private static final List<Color> PALETA_CORES = List.of(
+            Color.web("#42a5f5"), // Azul
+            Color.web("#ef5350"), // Vermelho
+            Color.web("#66bb6a"), // Verde
+            Color.web("#ffa726"), // Laranja
+            Color.web("#ab47bc"), // Roxo
+            Color.web("#26c6da"), // Ciano
+            Color.web("#ffee58"), // Amarelo
+            Color.web("#ec407a")  // Rosa
+    );
 
     private Stage stage;
     private String caminhoAtual;
     private GameEngine engine;
 
-    // Se o JSON tiver "captureRule", o jogo permite mover peças (clicar na peça e depois no destino)
+    // Flags detectadas a partir do JSON para adaptar a interação do clique no tabuleiro
     private boolean movimentoHabilitado;
     private boolean gravidadeHabilitada;
     private int selLinha = -1;
     private int selColuna = -1;
 
-    private int vitoriasJ1, vitoriasJ2, empates;
+    // Estruturas dinâmicas para contabilizar vitórias e associar uma cor única a cada jogador
+    private final Map<String, Integer> vitoriasPorJogador = new LinkedHashMap<>();
+    private final Map<String, Color> corPorJogador = new LinkedHashMap<>();
+    private int empates;
     private boolean resultadoContabilizado;
 
     private Label lblStatus;
@@ -61,7 +78,7 @@ public class AppGrafico extends Application
     private StackPane[][] celulas;
     private int tamanhoCelula;
 
-    /** Chamado pelo Main. Bloqueia até a janela ser fechada (JavaFX só pode ser lançado uma vez por execução). */
+    // Chamado pelo Main. Bloqueia até a janela ser fechada (JavaFX só pode ser lançado uma vez por execução).
     public static void abrir()
     {
         Application.launch(AppGrafico.class);
@@ -76,8 +93,7 @@ public class AppGrafico extends Application
         stage.show();
     }
 
-    // ===================== MENU =====================
-
+    //MENU
     private void mostrarMenu()
     {
         Label titulo = new Label("MOTOR DE JOGOS DE TABULEIRO");
@@ -117,19 +133,19 @@ public class AppGrafico extends Application
         return b;
     }
 
-    // ===================== SESSÃO =====================
-
+    //Sessão
     private void iniciarSessao(String caminho)
     {
         this.caminhoAtual = caminho;
-        this.vitoriasJ1 = 0;
-        this.vitoriasJ2 = 0;
+        this.vitoriasPorJogador.clear();
+        this.corPorJogador.clear();
         this.empates = 0;
         this.movimentoHabilitado = detectarMovimento(caminho);
         this.gravidadeHabilitada = detectarGravidade(caminho);
         novaPartida();
     }
 
+    // Verifica no JSON se o jogo utiliza captura/movimentação de peças já posicionadas
     private boolean detectarMovimento(String caminho)
     {
         try
@@ -143,6 +159,7 @@ public class AppGrafico extends Application
         }
     }
 
+    // Verifica no JSON se as peças caem até a base da coluna escolhida (ex.: Connect 4)
     private boolean detectarGravidade(String caminho)
     {
         try
@@ -160,6 +177,7 @@ public class AppGrafico extends Application
     {
         try
         {
+            // Recarrega o tabuleiro limpo e realiza novo sorteio de ordem dos jogadores
             engine = GameLoader.carregarJogo(caminhoAtual);
         }
         catch (ConfiguracaoInvalida e)
@@ -170,6 +188,15 @@ public class AppGrafico extends Application
             return;
         }
 
+        // Registra todos os jogadores definidos no JSON no placar e atribui uma cor pelo índice
+        List<Jogador> jogadores = engine.getJogadores();
+        for (int i = 0; i < jogadores.size(); i++)
+        {
+            String nome = jogadores.get(i).getNome();
+            vitoriasPorJogador.putIfAbsent(nome, 0);
+            corPorJogador.put(nome, PALETA_CORES.get(i % PALETA_CORES.size()));
+        }
+
         selLinha = -1;
         selColuna = -1;
         resultadoContabilizado = false;
@@ -177,13 +204,14 @@ public class AppGrafico extends Application
         atualizarTela();
     }
 
-    // ===================== TELA DO JOGO =====================
-
+    //Tela do jogo
     private void construirTelaJogo()
     {
         Tabuleiro tab = engine.getTabuleiro();
         int linhas = tab.getLinhas();
         int colunas = tab.getColunas();
+
+        // Ajusta o tamanho das células proporcionalmente às dimensões definidas no JSON
         tamanhoCelula = Math.min(120, 560 / Math.max(linhas, colunas));
 
         lblStatus = new Label();
@@ -219,6 +247,7 @@ public class AppGrafico extends Application
         lblPlacar = new Label();
         lblPlacar.setTextFill(Color.WHITE);
         lblPlacar.setFont(Font.font("System", FontWeight.BOLD, 14));
+        lblPlacar.setWrapText(true);
 
         Button btnRevanche = botao("Revanche");
         btnRevanche.setPrefWidth(140);
@@ -241,14 +270,13 @@ public class AppGrafico extends Application
         raiz.setBottom(rodape);
         raiz.setStyle(COR_FUNDO);
 
-        double largura = Math.max(460, colunas * (tamanhoCelula + 3) + 60);
-        double altura = linhas * (tamanhoCelula + 3) + 190;
+        double largura = Math.max(520, colunas * (tamanhoCelula + 3) + 80);
+        double altura = linhas * (tamanhoCelula + 3) + 210;
         stage.setScene(new Scene(raiz, largura, altura));
         stage.centerOnScreen();
     }
 
-    // ===================== INTERAÇÃO =====================
-
+    //Interação
     private void aoClicarCasa(int linha, int coluna)
     {
         if (engine.isFimDeJogo()) return;
@@ -257,6 +285,7 @@ public class AppGrafico extends Application
 
         try
         {
+            // Caso 1: Jogador formou alinhamento na Trilha e precisa remover uma peça adversária
             if (engine.isAguardandoCaptura())
             {
                 engine.realizarCaptura(linha, coluna);
@@ -269,9 +298,9 @@ public class AppGrafico extends Application
                 char simboloAtual = engine.getJogadorAtual().getPeca().getSimbolo();
                 boolean ehPecaPropria = !casa.estaVazia() && casa.getPeca().getSimbolo() == simboloAtual;
 
+                // Caso 2: Jogo com movimentação de peças — seleciona ou desseleciona peça própria
                 if (movimentoHabilitado && ehPecaPropria)
                 {
-                    // Seleciona (ou desseleciona) a peça para mover
                     if (selLinha == linha && selColuna == coluna)
                     {
                         selLinha = -1;
@@ -283,6 +312,7 @@ public class AppGrafico extends Application
                         selColuna = coluna;
                     }
                 }
+                // Caso 3: Peça própria já selecionada — executa o deslocamento até o destino clicado
                 else if (movimentoHabilitado && selLinha != -1)
                 {
                     int lo = selLinha;
@@ -291,10 +321,12 @@ public class AppGrafico extends Application
                     selColuna = -1;
                     engine.realizarJogada(lo, co, linha, coluna);
                 }
+                // Caso 4: Jogo com gravidade — envia apenas a coluna escolhida
                 else if (gravidadeHabilitada)
                 {
                     engine.realizarJogada(-1, coluna);
                 }
+                // Caso 5: Colocação direta na célula clicada
                 else
                 {
                     engine.realizarJogada(linha, coluna);
@@ -309,12 +341,12 @@ public class AppGrafico extends Application
         atualizarTela();
     }
 
-    // ===================== RENDERIZAÇÃO =====================
-
+    //Renderização
     private void atualizarTela()
     {
         Tabuleiro tab = engine.getTabuleiro();
 
+        // Redesenha cada célula e as peças posicionadas no tabuleiro
         for (int i = 0; i < tab.getLinhas(); i++)
         {
             for (int j = 0; j < tab.getColunas(); j++)
@@ -327,6 +359,7 @@ public class AppGrafico extends Application
                 fundo.setArcHeight(10);
                 fundo.setFill(Color.web("#37474f"));
 
+                // Destaca com borda dourada a peça atualmente selecionada para movimento
                 boolean selecionada = (i == selLinha && j == selColuna);
                 fundo.setStroke(selecionada ? Color.GOLD : Color.web("#546e7a"));
                 fundo.setStrokeWidth(selecionada ? 4 : 1.5);
@@ -342,11 +375,12 @@ public class AppGrafico extends Application
                 }
                 catch (PosicaoInvalida e)
                 {
-                    // Não ocorre: índices vêm do próprio tabuleiro
+                    // Índices válidos do tabuleiro
                 }
             }
         }
 
+        // Atualiza o cabeçalho com o status da partida (turno atual, captura pendente ou fim de jogo)
         if (engine.isFimDeJogo())
         {
             if (engine.isEmpate())
@@ -370,13 +404,26 @@ public class AppGrafico extends Application
             lblStatus.setText(texto);
         }
 
-        lblPlacar.setText("Jogador 1: " + vitoriasJ1 + "   |   Jogador 2: " + vitoriasJ2 + "   |   Empates: " + empates);
+        // Monta o placar dinamicamente percorrendo todos os jogadores ativos na sessão
+        StringBuilder sbPlacar = new StringBuilder();
+        for (Jogador j : engine.getJogadores())
+        {
+            if (sbPlacar.length() > 0) sbPlacar.append("   |   ");
+            int v = vitoriasPorJogador.getOrDefault(j.getNome(), 0);
+            sbPlacar.append(j.getNome()).append(" (").append(j.getPeca().getSimbolo()).append("): ").append(v);
+        }
+        sbPlacar.append("   |   Empates: ").append(empates);
+        lblPlacar.setText(sbPlacar.toString());
     }
 
     private StackPane desenharPeca(Peca peca)
     {
-        boolean jogador1 = peca.getDono() != null && peca.getDono().getNome().equals("Jogador 1");
-        Color cor = jogador1 ? COR_JOGADOR_1 : COR_JOGADOR_2;
+        // Obtém a cor exclusiva associada ao dono da peça
+        Color cor = Color.web("#90a4ae");
+        if (peca.getDono() != null)
+        {
+            cor = corPorJogador.getOrDefault(peca.getDono().getNome(), PALETA_CORES.get(0));
+        }
 
         double raio = tamanhoCelula * 0.38;
         Circle circulo = new Circle(raio, cor);
@@ -392,6 +439,7 @@ public class AppGrafico extends Application
 
     private void contabilizarResultado()
     {
+        // Garante que cada partida encerrada seja somada apenas uma vez no placar
         if (resultadoContabilizado) return;
         resultadoContabilizado = true;
 
@@ -401,8 +449,8 @@ public class AppGrafico extends Application
         }
         else if (engine.getVencedor() != null)
         {
-            if (engine.getVencedor().getNome().equals("Jogador 1")) vitoriasJ1++;
-            else vitoriasJ2++;
+            String nomeVencedor = engine.getVencedor().getNome();
+            vitoriasPorJogador.put(nomeVencedor, vitoriasPorJogador.getOrDefault(nomeVencedor, 0) + 1);
         }
     }
 }

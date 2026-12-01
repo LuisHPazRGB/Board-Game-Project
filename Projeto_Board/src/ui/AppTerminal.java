@@ -2,9 +2,12 @@ package ui;
 
 import engine.GameEngine;
 import engine.GameLoader;
+import modelo.Jogador;
 import modelo.Tabuleiro;
 import excecoes.MovimentoInvalido;
 import excecoes.PosicaoInvalida;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Scanner;
 
 public class AppTerminal
@@ -12,8 +15,9 @@ public class AppTerminal
     public static void iniciarSessao(String caminhoArquivo)
     {
         Scanner scanner = new Scanner(System.in);
-        int vitoriasJogador1 = 0;
-        int vitoriasJogador2 = 0;
+
+        // Mapa dinâmico para armazenar as vitórias de qualquer quantidade de jogadores do JSON
+        Map<String, Integer> vitoriasPorJogador = new LinkedHashMap<>();
         int empates = 0;
         boolean continuarJogando = true;
 
@@ -21,34 +25,37 @@ public class AppTerminal
         {
             try
             {
-                // Carrega uma nova instância da Engine a cada partida (tabuleiro limpo)
+                // Carrega uma nova instância da Engine a cada partida (tabuleiro limpo e novo sorteio)
                 GameEngine engine = GameLoader.carregarJogo(caminhoArquivo);
+
+                // Garante que todos os jogadores carregados estejam registrados no placar acumulado
+                for (Jogador j : engine.getJogadores())
+                {
+                    vitoriasPorJogador.putIfAbsent(j.getNome(), 0);
+                }
+
                 jogarPartida(engine, scanner);
 
-                // Atualização do placar
+                // Atualização dinâmica do placar ao término da partida
                 if (engine.isEmpate())
                 {
                     empates++;
                 }
                 else if (engine.getVencedor() != null)
                 {
-                    // Como os nomes dos jogadores no sorteio são "Jogador 1" e "Jogador 2"
-                    if (engine.getVencedor().getNome().equals("Jogador 1"))
-                    {
-                        vitoriasJogador1++;
-                    }
-                    else
-                    {
-                        vitoriasJogador2++;
-                    }
+                    String nomeVencedor = engine.getVencedor().getNome();
+                    vitoriasPorJogador.put(nomeVencedor, vitoriasPorJogador.getOrDefault(nomeVencedor, 0) + 1);
                 }
 
-                // Exibição do placar acumulado
+                // Exibição do placar acumulado para todos os jogadores da sessão
                 System.out.println("\n==================================");
                 System.out.println("              PLACAR");
                 System.out.println("==================================");
-                System.out.println("Jogador 1: " + vitoriasJogador1 + " vitória(s)");
-                System.out.println("Jogador 2: " + vitoriasJogador2 + " vitória(s)");
+                for (Jogador j : engine.getJogadores())
+                {
+                    int v = vitoriasPorJogador.getOrDefault(j.getNome(), 0);
+                    System.out.println(j.getNome() + " (" + j.getPeca().getSimbolo() + "): " + v + " vitória(s)");
+                }
                 System.out.println("Empates:   " + empates);
                 System.out.println("==================================");
 
@@ -63,7 +70,6 @@ public class AppTerminal
                 {
                     continuarJogando = false;
                 }
-
             }
             catch (Exception e)
             {
