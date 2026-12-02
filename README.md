@@ -10,16 +10,20 @@ Motor genérico de jogos de tabuleiro em **Java**, orientado a objetos e configu
     - **Connect 4** (`connect4.json`) — queda por gravidade (`GRAVITY_DROP`) e vitória por alinhamento.
     - **Trilha** (`trilha.json`) — movimentação de peças, captura ao formar alinhamento e vitória por eliminação.
 - **Suporte a *N* jogadores:** Sorteio da ordem de turno, placar acumulado dinâmico no terminal e na interface gráfica, e cores distintas por jogador na interface JavaFX.
-- **Portabilidade:** Dependências (`org.json` e `JavaFX SDK`) incluídas em `Projeto_Board/lib/` e configuração de lançamento pronta em `.vscode/launch.json`.
+- **Portabilidade:** Dependências (`org.json` e `JavaFX SDK` para Windows) incluídas em `Projeto_Board/lib/`, além de configurações prontas para **VS Code** (`.vscode/`) e **IntelliJ IDEA** (`.idea/` e `.run/`).
 
 ---
 
 ## Estrutura do Projeto
 
 ```text
-Projeto_Board_Game/
+Board-Game-Project/
+├── .idea/
+├── .run/
+│   └── Main.run.xml
 ├── .vscode/
-│   └── launch.json
+│   ├── launch.json
+│   └── settings.json
 ├── Projeto_Board/
 │   ├── jogos/
 │   │   ├── connect4.json
@@ -29,12 +33,11 @@ Projeto_Board_Game/
 │   └── src/
 │       ├── engine/
 │       ├── excecoes/
-│       ├── gui/
 │       ├── modelo/
 │       ├── regras/
 │       ├── ui/
 │       └── Main.java
-├── Diagrama de classes.png
+├── Diagrama de Classes.jpg
 ├── LICENSE
 └── README.md
 ```
@@ -43,22 +46,19 @@ Projeto_Board_Game/
 
 ## Como Executar
 
-> **Nota:** Execute sempre a partir da pasta raiz **`Projeto_Board_Game`**, pois os caminhos dos arquivos JSON no código apontam para `Projeto_Board/jogos/...`.
+> **Nota:** Execute sempre a partir da pasta raiz do projeto (onde ficam `.vscode`, `.run` e `Projeto_Board`), pois os caminhos dos arquivos JSON no código apontam para `Projeto_Board/jogos/...`. Se baixar via **Download ZIP** no GitHub, extraia e abra a pasta interna do projeto.
 
 ### 1. VS Code
-1. Abra a pasta `Projeto_Board_Game` no VS Code (com a extensão *Extension Pack for Java* instalada).
+1. Abra a pasta raiz do projeto no VS Code (com a extensão *Extension Pack for Java* instalada).
 2. Vá em **Run and Debug** (`Ctrl+Shift+D`), escolha **`Run Main`** e pressione **F5**.
 
 ### 2. IntelliJ IDEA
-1. Abra a pasta `Projeto_Board_Game`.
-2. Em **File > Project Structure**, confirme que `Projeto_Board/src` está marcada como **Sources** e que `Projeto_Board/lib` está adicionada nas dependências do módulo.
-3. Em **Run > Edit Configurations** (`Main`), mantenha o **Working directory** em `Projeto_Board_Game` e adicione em **VM options**:
-   ```text
-   --module-path "Projeto_Board\lib" --add-modules javafx.controls,javafx.graphics,javafx.base --enable-native-access=javafx.graphics -Djava.library.path="Projeto_Board\lib"
-   ```
+1. Abra a pasta raiz do projeto no IntelliJ IDEA.
+2. Caso apareça uma barra no topo pedindo para configurar o Java (*Setup SDK*), selecione o JDK instalado na máquina.
+3. Clique em **Run (`Main`)** na barra superior (as *VM options* e bibliotecas já estão configuradas em `.run/` e `.idea/`).
 
 ### 3. Terminal (Windows)
-Na pasta raiz `Projeto_Board_Game`:
+Na pasta raiz do projeto:
 
 **Compilar:**
 ```bash
