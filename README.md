@@ -68,7 +68,7 @@ Abra o terminal diretamente na **pasta raiz** do projeto (onde ficam `Projeto_Bo
 
 **Compilar:**
 ```powershell
-javac -cp "Projeto_Board/lib/*" --module-path "Projeto_Board/lib" --add-modules javafx.controls,javafx.graphics,javafx.base -d out Projeto_Board/src/*.java Projeto_Board/src/*/*.java
+javac -cp "Projeto_Board/lib/*" --module-path "Projeto_Board/lib" --add-modules javafx.controls,javafx.graphics,javafx.base -d out Projeto_Board/src/*.java Projeto_Board/src/engine/*.java Projeto_Board/src/excecoes/*.java Projeto_Board/src/modelo/*.java Projeto_Board/src/regras/*.java Projeto_Board/src/ui/*.java
 ```
 
 **Executar:**
