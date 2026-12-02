@@ -66,6 +66,7 @@ public class AppTerminal
                 System.out.print("Escolha uma opção: ");
 
                 int opcao = scanner.nextInt();
+                scanner.nextLine(); // Limpa a quebra de linha que sobrou do nextInt()
                 if (opcao != 1)
                 {
                     continuarJogando = false;
@@ -82,9 +83,6 @@ public class AppTerminal
     public static void jogarPartida(GameEngine engine, Scanner scanner)
     {
         System.out.println("=== Partida Iniciada ===");
-
-        // Limpa a quebra de linha que sobrou do scanner.nextInt() do menu anterior
-        scanner.nextLine();
 
         // Calcula dinamicamente o último índice válido de linha e coluna baseado no JSON
         int maxLinha = engine.getTabuleiro().getLinhas() - 1;
